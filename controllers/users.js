@@ -15,7 +15,12 @@ module.exports = {
             role: role,
             loginCount: loginCount
         })
-        await newUser.save({session});
+        // Nếu có session (transaction) thì dùng, nếu không thì save bình thường
+        if (session) {
+            await newUser.save({session});
+        } else {
+            await newUser.save();
+        }
         return newUser;
     },
     FindUserByUsername: async function (username) {

@@ -4,6 +4,12 @@ let fs = require('fs')
 module.exports = {
     CheckLogin: async function (req, res, next) {
         let key = req.headers.authorization;
+        
+        // Xử lý "Bearer " prefix từ Authorization header
+        if (key && key.startsWith('Bearer ')) {
+            key = key.slice(7); // Cắt bỏ "Bearer " (7 ký tự)
+        }
+        
         if (!key) {
             if (req.cookies.LOGIN_NNPTUD_S3) {
                 key = req.cookies.LOGIN_NNPTUD_S3;
@@ -19,7 +25,7 @@ module.exports = {
             let result = jwt.verify(key, 'secretKey')
             if (result.exp * 1000 < Date.now()) {
                 res.status(404).send("ban chua dang nhap")
-                return; s
+                return;
             }
             let user = await userController.GetUserById(result.id);
             if (!user) {
